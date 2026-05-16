@@ -50,20 +50,16 @@ def ping_server():
 # 5. Define the core gameplay endpoint
 @app.post("/get-best-move")
 def get_best_move(request: MoveRequest):
-    # Spin up the server-side board using the FEN string from React
+    # Spin up the server-side board using the FEN string
     board = chess.Board(request.fen)
     
-    # Check if the game is already over before asking the AI to think
-    if board.is_game_over():
-        return {"status": "game_over", "best_move": None}
-    
-    # THE WIRING: Hand the board to the Engine and let it search!
+    # Get the best move (this already returns a string like "e2e4")
     best_move = chess_engine.get_best_move(board, depth=request.depth)
     
-    if best_move:
-        return {
-            "status": "success",
-            "best_move": best_move.uci()
-        }
+    # Return it directly! No .uci() needed here.
+    return {
+        "status": "success",
+        "best_move": best_move
+    }
     
     return {"status": "error", "best_move": None}
